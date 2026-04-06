@@ -1,12 +1,16 @@
-import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
 
+
+import { Component, signal } from '@angular/core'; 
+import { RouterOutlet } from '@angular/router';
+import { PokemonForm } from './pokemon-form/pokemon-form.component';
 @Component({
-  selector: 'app-root',
-  imports: [RouterOutlet],
-  templateUrl: './app.component.html',
-  styleUrl: './app.component.css'
+standalone: true,
+selector: 'app-root',
+imports: [PokemonForm],
+templateUrl: './app.component.html', 
+styleUrl: './app.component.css'
 })
 export class AppComponent {
-  title = 'pokemon-catcher';
+
+protected readonly title = signal('pokemon-app');
 }
