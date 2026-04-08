@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Pokemon } from '../pokemon.service';
 
@@ -12,6 +12,7 @@ import { Pokemon } from '../pokemon.service';
 export class PokemonForm implements OnInit {
   private formBuilder = inject(FormBuilder);
   pokemonService = inject(Pokemon);
+  editingId = signal<string | null>(null);
 
   pokemonForm = this.formBuilder.nonNullable.group({
     name: ['', Validators.required],
@@ -24,9 +25,45 @@ export class PokemonForm implements OnInit {
     this.pokemonService.fetchPokemon(); 
   }
 
+  deletePokemon(id: string){
+    if(confirm("Are you sure you want to release this pokemon?")){
+      this.pokemonService.deletePokemon(id);
+    }
+  }
+
+  startEdit(pokemon: any){
+    this.editingId.set(pokemon._id);
+    this.pokemonForm.patchValue(pokemon);
+  }
+
+  cancelEdit(){
+    this.editingId.set(null);
+    this.pokemonForm.reset();
+  }
+
   onSubmit() {
     if(this.pokemonForm.invalid) return;
     const data = this.pokemonForm.getRawValue();
+    const id  = this.editingId();
+
+    if(id){
+      this.pokemonService.updatePokemon(id, data).subscribe({
+        next: () => {
+          this.pokemonService.fetchPokemon();
+          this.cancelEdit();
+        },
+        error: (err) => console.error("Update Failed", err)
+      })
+    } else {
+      this.pokemonService.savePokemon(data).subscribe({
+        next: () => {
+          this.pokemonService.fetchPokemon();
+          this.pokemonForm.reset();
+        },
+        error: (err) => console.error("Save Failed", err)
+      });
+    }
+
     this.pokemonService.savePokemon(data).subscribe({
       next: () =>{
         this.pokemonService.fetchPokemon();
